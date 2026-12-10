@@ -13,6 +13,8 @@ module.exports = (Block, mcData) => {
   // 1.21.5+ writes no size prefix before chunk containers, it's computed dynamically to save 1 byte
   const noSizePrefix = mcData.version['>=']('1.21.5')
   const hasFluidCount = mcData.version['>=']('26.1')
+  // ByteBufCodecs.BIT_SET uses little-endian bytes starting at protocol 777.
+  const lightMasksAreByteArrays = mcData.version.version >= 777
   const ChunkSection = require('../common/PaletteChunkSection')(Block)
   return class ChunkColumn extends CommonChunkColumn {
     static get section () { return ChunkSection }
@@ -361,10 +363,10 @@ module.exports = (Block, mcData) => {
       return {
         skyLight,
         blockLight,
-        skyLightMask: this.skyLightMask.toLongArray(),
-        blockLightMask: this.blockLightMask.toLongArray(),
-        emptySkyLightMask: this.emptySkyLightMask.toLongArray(),
-        emptyBlockLightMask: this.emptyBlockLightMask.toLongArray()
+        skyLightMask: lightMasksAreByteArrays ? this.skyLightMask.toByteArray() : this.skyLightMask.toLongArray(),
+        blockLightMask: lightMasksAreByteArrays ? this.blockLightMask.toByteArray() : this.blockLightMask.toLongArray(),
+        emptySkyLightMask: lightMasksAreByteArrays ? this.emptySkyLightMask.toByteArray() : this.emptySkyLightMask.toLongArray(),
+        emptyBlockLightMask: lightMasksAreByteArrays ? this.emptyBlockLightMask.toByteArray() : this.emptyBlockLightMask.toLongArray()
       }
     }
   }
