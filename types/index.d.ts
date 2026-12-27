@@ -59,7 +59,8 @@ declare class PCChunk extends CommonChunk {
   // An object since 1.17, a Buffer before that
   dumpLight(): Buffer | ParsedLight
   loadLight(data: Buffer, skyLightMask: number, blockLightMask: number, emptySkyLightMask?: number, emptyBlockLightMask?: number): void
-  loadParsedLight?(skyLight: Uint8Array[], blockLight: Uint8Array[], skyLightMask: LightMask, blockLightMask: LightMask, emptySkyLightMask: LightMask, emptyBlockLightMask: LightMask): void
+  // The packets carry each light array as a plain number[]
+  loadParsedLight?(skyLight: (Uint8Array | number[])[], blockLight: (Uint8Array | number[])[], skyLightMask: LightMask, blockLightMask: LightMask, emptySkyLightMask: LightMask, emptyBlockLightMask: LightMask): void
   // Takes the chunk_biomes data as a Buffer since 1.18
   loadBiomes(newBiomes: Array<number> | Buffer): void;
   dump(bitMap?: number, skyLightSent?: boolean): Buffer
