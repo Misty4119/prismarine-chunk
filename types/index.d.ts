@@ -15,6 +15,18 @@ declare class CommonChunk {
   setBiomeColor(pos: Vec3, r: number, g: number, b: number): void
 }
 
+// Longs as [high, low] pairs, or the bytes of a BitSet since 26.3
+type LightMask = number[][] | ArrayLike<number>
+
+interface ParsedLight {
+  skyLight: Uint8Array[]
+  blockLight: Uint8Array[]
+  skyLightMask: LightMask
+  blockLightMask: LightMask
+  emptySkyLightMask: LightMask
+  emptyBlockLightMask: LightMask
+}
+
 declare class PCChunk extends CommonChunk {
   constructor(initData: {
     // Only present on 1.18+
@@ -44,10 +56,12 @@ declare class PCChunk extends CommonChunk {
 
   getBiomeColor(pos: Vec3): { r: number; g: number; b: number; }
   dumpBiomes(): Array<number>
-  dumpLight(): Buffer
+  // An object since 1.17, a Buffer before that
+  dumpLight(): Buffer | ParsedLight
   loadLight(data: Buffer, skyLightMask: number, blockLightMask: number, emptySkyLightMask?: number, emptyBlockLightMask?: number): void
-  loadParsedLight?(skyLight: Buffer[], blockLight: Buffer[], skyLightMask: number[][], blockLightMask: number[][], emptySkyLightMask: number[][], emptyBlockLightMask: number[][]): void
-  loadBiomes(newBiomesArray: Array<number>): void;
+  loadParsedLight?(skyLight: Uint8Array[], blockLight: Uint8Array[], skyLightMask: LightMask, blockLightMask: LightMask, emptySkyLightMask: LightMask, emptyBlockLightMask: LightMask): void
+  // Takes the chunk_biomes data as a Buffer since 1.18
+  loadBiomes(newBiomes: Array<number> | Buffer): void;
   dump(bitMap?: number, skyLightSent?: boolean): Buffer
   load(data: Buffer, bitMap?: number, skyLightSent?: boolean, fullChunk?: boolean): void
   getMask(): number
