@@ -11,6 +11,12 @@ const blobStore = new BlobStore()
 
 for (const version of versions) {
   const registry = require('prismarine-registry')(version)
+  if (registry.version['>=']('1.18')) {
+    registry.handleStartGame({
+      itemstates: registry.writeItemStates(),
+      block_network_ids_are_hashes: registry.supportFeature('blockHashes')
+    })
+  }
   const ChunkColumn = require('prismarine-chunk')(registry)
 
   describe('bedrock network chunks on ' + version, () => {
@@ -74,7 +80,7 @@ for (const version of versions) {
 
       async function processSubChunk (x, y, z, payload) {
         const column = new ChunkColumn({ x, z })
-        column.networkDecodeSubChunkNoCache(y, payload)
+        await column.networkDecodeSubChunkNoCache(y, payload)
 
         const encoded = await column.networkEncodeSubChunkNoCache(y)
         if (!encoded.equals(payload)) {
@@ -87,30 +93,31 @@ for (const version of versions) {
         const packet = require(join(__dirname, version, packetSubChunkWithoutCaching))
         if (packet.entries) {
           for (const entry of packet.entries) {
-            processSubChunk(packet.origin.x + entry.dx, packet.origin.y + entry.dy, packet.origin.z + entry.dz, packet.blob_id, Buffer.from(entry.payload))
+            await processSubChunk(packet.origin.x + entry.dx, packet.origin.y + entry.dy, packet.origin.z + entry.dz, Buffer.from(entry.payload))
           }
         } else {
-          processSubChunk(packet.x, packet.y, packet.z, Buffer.from(packet.data))
+          await processSubChunk(packet.x, packet.y, packet.z, Buffer.from(packet.data))
         }
       })
 
       async function processCachedSubChunk (x, y, z, blobId, extraData) {
         const column = new ChunkColumn({ x, z })
-        const misses = await column.networkDecodeSubChunk([blobId], blobStore, extraData)
+        const localBlobStore = new BlobStore()
+        const misses = await column.networkDecodeSubChunk([blobId], localBlobStore, extraData)
         assert(misses.length > 0, 'Blob cache should be empty, so networkDecode() should return the missing blob hashes')
 
         const missResponse = require(join(__dirname, version, packetSubChunkCacheMissReponse))
 
         for (const [hash, buffer] of Object.entries(missResponse.blobs)) {
-          blobStore.set(hash, new BlobEntry({ type: BlobType.ChunkSection, buffer: Buffer.from(buffer) }))
+          localBlobStore.set(hash, new BlobEntry({ type: BlobType.ChunkSection, buffer: Buffer.from(buffer) }))
         }
 
         // Run this function again, now that all blobs are in the store
-        const nowMissing = await column.networkDecodeSubChunk([blobId], blobStore)
+        const nowMissing = await column.networkDecodeSubChunk([blobId], localBlobStore)
         assert(nowMissing.length === 0, 'Blob cache should be full, networkDecode() should return empty missing hashes')
 
         // Try re-encoding the cached packet data, make sure the hashes match
-        const [hash, extraPayload] = await column.networkEncodeSubChunk(y, blobStore)
+        const [hash, extraPayload] = await column.networkEncodeSubChunk(y, localBlobStore)
         const extraneousBlobs = hash.toString() !== blobId ? hash : null
         // console.log('Encoded blobs', hash, extraneousBlobs, 'expected', packet.blob_id)
         if (extraneousBlobs) {
@@ -128,11 +135,17 @@ for (const version of versions) {
         assert(packet.cache_enabled, "you didn't dump packets correctly")
 
         if (packet.entries) {
-          for (const entry of packet.entries) {
-            processCachedSubChunk(packet.origin.x + entry.dx, packet.origin.y + entry.dy, packet.origin.z + entry.dz, packet.blob_id, Buffer.from(entry.payload))
+          const missResponse = require(join(__dirname, version, packetSubChunkCacheMissReponse))
+          const responseBlobIds = new Set(Object.keys(missResponse.blobs))
+          // The capture includes cache-miss payloads only for the listed blob IDs.
+          const entries = packet.entries.filter(entry => responseBlobIds.has(String(entry.blob_id ?? packet.blob_id)))
+          assert(entries.length > 0, 'Expected a captured cache miss response for at least one subchunk')
+          for (const entry of entries) {
+            const blobId = entry.blob_id ?? packet.blob_id
+            await processCachedSubChunk(packet.origin.x + entry.dx, packet.origin.y + entry.dy, packet.origin.z + entry.dz, blobId, Buffer.from(entry.payload))
           }
         } else {
-          processCachedSubChunk(packet.x, packet.y, packet.z, packet.blob_id, Buffer.from(packet.data))
+          await processCachedSubChunk(packet.x, packet.y, packet.z, packet.blob_id, Buffer.from(packet.data))
         }
       })
     }
