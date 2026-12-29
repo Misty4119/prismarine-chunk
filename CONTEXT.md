@@ -6,7 +6,7 @@ prismarine-chunk provides version-selected Java and Bedrock chunk-column and sec
 
 ## Entry point and dispatch
 
-index.js exports src/index.js. The loader accepts a version string or a prismarine-registry object, verifies registry.version, and dispatches on registry.version.type and registry.version.majorVersion. Java 26.1, 26.2, and 26.3 currently use the 1.18+ PC implementation in src/pc/1.18/chunk; that mapping is valid only because the tested wire and section layout is compatible. Bedrock uses separate implementations for 0.14, 1.0, 1.3/1.16/1.17, and 1.18/1.19/1.20/1.21 families.
+index.js exports src/index.js. The loader accepts a version string or a prismarine-registry object, verifies registry.version, and dispatches on registry.version.type and registry.version.majorVersion. Java 26.1, 26.2, 26.3, and 26.4.1 use the 1.18+ PC implementation in src/pc/1.18/chunk. Java 26.4.1 uses block-resolution biome palettes and separate biome updates; byte-array light masks apply from protocol 777. Keep these paths tied to the matching protocol/data fixtures. Bedrock uses separate implementations for 0.14, 1.0, 1.3/1.16/1.17, and 1.18/1.19/1.20/1.21 families.
 
 ## Data model
 
@@ -26,7 +26,7 @@ prismarine-registry selects the version and edition; prismarine-block and prisma
 
 ## Version compatibility
 
-Java 26.2 and 26.3 are exposed by dispatch entries and share the modern PC implementation. This is not evidence that every future protocol change can share it. Check minecraft-data and node-minecraft-protocol before adding or changing an entry, and add a fixture or regression test for each changed wire behavior.
+Java 26.2, 26.3, and 26.4.1 are exposed by dispatch entries and share the modern PC implementation. The 26.4.1 path uses block-resolution biome palettes and standalone biome updates. This is not evidence that every future protocol change can share it. Check minecraft-data and node-minecraft-protocol before adding or changing an entry, and add a fixture or regression test for each changed wire behavior.
 
 ## Common pitfalls
 
@@ -40,4 +40,4 @@ Java 26.2 and 26.3 are exposed by dispatch entries and share the modern PC imple
 
 ## Published versus local source
 
-Java 26.2 and 26.3 support in this tree is after the current published 1.41.0 package. An isolated npm install is not sufficient to reproduce that source. Cross-repository validation uses adjacent PrismarineJS checkouts with local file dependencies; capture the exact dependency commits in reports.
+Java 26.2, 26.3, and 26.4.1 support in this tree is after the current published 1.41.0 package. An isolated npm install is not sufficient to reproduce that source. Cross-repository validation uses adjacent PrismarineJS checkouts with local file dependencies; capture the exact dependency commits in reports.

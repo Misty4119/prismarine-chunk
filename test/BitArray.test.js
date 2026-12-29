@@ -164,3 +164,32 @@ Object.entries(bitarrays).forEach(([name, BitArray]) => {
     })
   })
 })
+
+describe('BitArrayNoSpan protocol BitSet bytes', () => {
+  it('reads byte arrays and writes them in little-endian bit order without trailing zero bytes', () => {
+    const bitArray = new BitArrayNoSpan({ capacity: 26, bitsPerValue: 1 })
+    bitArray.set(0, 1)
+    bitArray.set(9, 1)
+    bitArray.set(25, 1)
+
+    const bytes = bitArray.toByteArray()
+    assert.deepStrictEqual(Array.from(bytes), [1, 2, 0, 2])
+
+    const decoded = BitArrayNoSpan.fromByteArray(bytes)
+    assert.strictEqual(decoded.get(0), 1)
+    assert.strictEqual(decoded.get(9), 1)
+    assert.strictEqual(decoded.get(25), 1)
+    assert.strictEqual(decoded.get(24), 0)
+  })
+
+  it('accepts byte-array lists from protocol parsers', () => {
+    const decoded = BitArrayNoSpan.fromByteArray([0, 2])
+    assert.strictEqual(decoded.get(9), 1)
+    assert.strictEqual(decoded.get(8), 0)
+  })
+
+  it('returns an empty byte array for an empty mask', () => {
+    const bitArray = new BitArrayNoSpan({ capacity: 26, bitsPerValue: 1 })
+    assert.deepStrictEqual(Array.from(bitArray.toByteArray()), [])
+  })
+})

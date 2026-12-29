@@ -86,7 +86,7 @@ pcVersions.forEach((version) => describe(`Chunk implementation for minecraft ${v
     }
   })
 
-  if (version === '26.2' || version === '26.3') {
+  if (['26.2', '26.3', '26.4.1'].includes(version)) {
     it('tracks fluid count and rejects oversized section palettes', function () {
       const chunk = new Chunk()
       assert.strictEqual(chunk.sections[0].hasFluidCount, true)
@@ -103,7 +103,7 @@ pcVersions.forEach((version) => describe(`Chunk implementation for minecraft ${v
     })
   }
 
-  if (version === '26.3') {
+  if (version === '26.3' || version === '26.4.1') {
     it('loads byte-array light masks used by the 26.3 protocol', function () {
       const chunk = new Chunk({ minY: -64, worldHeight: 384 })
       chunk.loadParsedLight(
@@ -116,6 +116,7 @@ pcVersions.forEach((version) => describe(`Chunk implementation for minecraft ${v
       )
       assert.strictEqual(chunk.skyLightMask.get(9), 1)
       assert.strictEqual(chunk.skyLightMask.get(8), 0)
+      assert.deepStrictEqual(chunk.dumpLight().skyLightMask, Buffer.from([0x00, 0x02]))
     })
   }
 

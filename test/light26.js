@@ -5,7 +5,7 @@ const { Vec3 } = require('vec3')
 describe('26.4 chunk light', () => {
   it('decodes and re-encodes a captured Paper column with block-resolution biomes', () => {
     const raw = require('node:zlib').gunzipSync(require('node:fs').readFileSync(require.resolve('./26.4/paper-chunk.bin.gz')))
-    const Chunk = require('../')('26.4')
+    const Chunk = require('../')('26.4.1')
     const chunk = new Chunk()
     chunk.load(raw)
     assert.equal(chunk.getBiome(new Vec3(14, -54, 3)), 44)
@@ -19,7 +19,7 @@ describe('26.4 chunk light', () => {
   })
 
   it('reads sparse byte masks in section order and preserves block and biome alignment', () => {
-    const registry = require('prismarine-registry')('26.4')
+    const registry = require('prismarine-registry')('26.4.1')
     const Chunk = require('../')(registry)
     const column = new Chunk()
     // Light sections include a padding section below minY. Bytes 02 01 select sections 1 and 8.

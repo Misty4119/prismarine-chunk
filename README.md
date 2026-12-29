@@ -8,11 +8,11 @@
 
 [![Try it on gitpod](https://img.shields.io/badge/try-on%20gitpod-brightgreen.svg)](https://gitpod.io/#https://github.com/Misty4119/prismarine-chunk)
 
-A class to hold chunk data for Minecraft Java Edition 1.8 through 1.21 and 26.1, 26.2, and 26.3, and Bedrock Edition 0.14, 1.0, 1.16, 1.17, 1.18, 1.19, 1.20, and 1.21. See src/index.js for the exact dispatch table.
+A class to hold chunk data for Minecraft Java Edition 1.8 through 1.21 and 26.1, 26.2, 26.3, and 26.4.1, and Bedrock Edition 0.14, 1.0, 1.16, 1.17, 1.18, 1.19, 1.20, and 1.21. See src/index.js for the exact dispatch table.
 
 ## Installation and repository guides
 
-Install the published package with npm install prismarine-chunk. The Java 26.2 and 26.3 implementations in this source tree are newer than the current published package; use the sibling checkout described in CONTEXT.md when reproducing those changes.
+Install the published package with npm install prismarine-chunk. The Java 26.2, 26.3, and 26.4.1 implementations in this source tree are newer than the current published package; use the sibling checkout described in CONTEXT.md when reproducing those changes.
 
 - [Agent instructions](AGENTS.md)
 - [Repository context](CONTEXT.md)
@@ -20,7 +20,7 @@ Install the published package with npm install prismarine-chunk. The Java 26.2 a
 - [Contributing guide](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 
-For development, run npm install, npm run lint, and npm test from the repository root. The TypeScript declarations in types/index.d.ts and the PC/Bedrock fixtures are part of the public compatibility contract. Java 26.3 uses the existing 1.18+ section implementation with protocol 777's byte-array light masks; Bedrock uses separate implementations.
+For development, run npm install, npm run lint, and npm test from the repository root. The TypeScript declarations in types/index.d.ts and the PC/Bedrock fixtures are part of the public compatibility contract. Java 26.3 and 26.4.1 use protocol byte-array light masks; Java 26.4.1 uses block-resolution biome palettes and separate biome updates. Bedrock uses separate implementations.
 
 ## Usage
 

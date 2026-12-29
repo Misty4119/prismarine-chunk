@@ -384,21 +384,15 @@ function getLightSectionIndex (pos, minY) {
 }
 
 function protocolBitSetToBitArray (mask) {
+  if (Array.isArray(mask)) {
+    if (mask.length === 0 || typeof mask[0] === 'number') return BitArray.fromByteArray(mask)
+    return BitArray.fromLongArray(mask, 1)
+  }
   if (Buffer.isBuffer(mask) || ArrayBuffer.isView(mask)) {
     const bytes = Buffer.isBuffer(mask)
       ? mask
       : Buffer.from(mask.buffer, mask.byteOffset, mask.byteLength)
-    const bitArray = new BitArray({
-      capacity: bytes.length * 8,
-      bitsPerValue: 1
-    })
-    for (let byteIndex = 0; byteIndex < bytes.length; byteIndex++) {
-      const byte = bytes[byteIndex]
-      for (let bit = 0; bit < 8; bit++) {
-        if ((byte & (1 << bit)) !== 0) bitArray.set(byteIndex * 8 + bit, 1)
-      }
-    }
-    return bitArray
+    return BitArray.fromByteArray(bytes)
   }
   return BitArray.fromLongArray(mask, 1)
 }
