@@ -3,7 +3,7 @@ import { Block } from "prismarine-block"
 import { Vec3 } from "vec3"
 import { NBT } from "prismarine-nbt"
 import { Registry } from 'prismarine-registry'
-import Section from "./section"
+import Section = require('./section')
 
 declare class CommonChunk {
   static fromJson(j: any): typeof this
@@ -95,7 +95,13 @@ declare const enum StorageType {
 }
 
 type CCHash = { type: BlobType, hash: BigInt }
-type PaletteEntry = { name, stateId, states }
+type PaletteEntry = {
+  name: string
+  stateId: number
+  states: Record<string, unknown>
+  version?: number
+  count: number
+}
 
 declare class SubChunk {
   encode(storageType: StorageType): Promise<Buffer>
@@ -115,8 +121,23 @@ type ExtendedBlock = Block & {
   skyLight?: number
 }
 
-// A stub
-declare class Stream {
+interface Stream {
+  buffer: Buffer
+  readOffset: number
+  readByte(): number
+  readBuffer(length: number): Buffer
+  readInt32LE(): number
+  readUInt32LE(): number
+  readVarInt(): number
+  readZigZagVarInt(): number
+  peek(): number | undefined
+  writeUInt8(value: number): void
+  writeUInt16LE(value: number): void
+  writeUInt32LE(value: number): void
+  writeInt32LE(value: number): void
+  writeBuffer(value: Buffer): void
+  writeVarInt(value: number): void
+  getBuffer(): Buffer
 }
 
 declare class BedrockChunk extends CommonChunk {
@@ -154,9 +175,9 @@ declare class BedrockChunk extends CommonChunk {
   // Only present on >= 1.18
   loadBiomes(buffer: Buffer | Stream, storageType: StorageType): void
   // Write 2D biome data to stream
-  writeLegacyBiomes(stream): void
+  writeLegacyBiomes(stream: Stream): void
   // Write 3D biome data to stream
-  writeBiomes(stream): void
+  writeBiomes(stream: Stream): void
 
   // Lighting
   getBlockLight(pos: Vec3): number
@@ -210,11 +231,11 @@ declare class BedrockChunk extends CommonChunk {
 
   // Heightmap
   loadHeights(map: Uint16Array): void
-  writeHeightMap(stream): void
+  writeHeightMap(stream: Stream): void
 
   //
   // Section management
-  getSection(pos): SubChunk
+  getSection(pos: Pick<Vec3, 'y'>): SubChunk
   // Returns chunk at a Y index, adjusted for chunks at negative-Y
   getSectionAtIndex(chunkY: number): SubChunk
   // Creates a new air section
